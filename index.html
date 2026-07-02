@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NISA資産育成ナビ｜株式会社Precision Financial</title>
+<meta name="description" content="NISAを始めている人も、これからの人も。3分でわかるあなたの投資タイプ診断と、次に学ぶべきテーマ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0E2A47;
+  --navy-deep:#081C33;
+  --teal:#1FA9A0;
+  --teal-soft:#E4F4F3;
+  --gold:#C9A227;
+  --gold-soft:#F7F0DC;
+  --paper:#F7F5F0;
+  --white:#FFFFFF;
+  --ink:#1F2937;
+  --ink-soft:#5B6773;
+  --line:#E3E0D8;
+  --ng:#C0564A;
+  --ng-soft:#F9ECEA;
+  --radius:14px;
+  --shadow:0 8px 28px rgba(14,42,71,.10);
+  --serif:'Shippori Mincho',serif;
+  --sans:'Noto Sans JP',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px;}
+
+/* ===== header ===== */
+header{
+  background:linear-gradient(160deg,var(--navy-deep) 0%,var(--navy) 70%);
+  color:var(--white);
+  padding:36px 0 30px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+header::after{
+  content:"";
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 80% -20%,rgba(31,169,160,.28),transparent 55%);
+  pointer-events:none;
+}
+.brand{
+  font-size:11px;letter-spacing:.22em;color:rgba(255,255,255,.72);
+  text-transform:uppercase;margin-bottom:10px;
+}
+h1{
+  font-family:var(--serif);
+  font-size:clamp(24px,6vw,32px);
+  font-weight:700;letter-spacing:.06em;line-height:1.5;
+}
+h1 .accent{color:var(--teal);}
+.lead{
+  margin-top:10px;font-size:13.5px;color:rgba(255,255,255,.82);
+}
+
+/* ===== progress ===== */
+.progress{
+  position:sticky;top:0;z-index:20;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+  padding:10px 0;
+  display:none;
+}
+.progress.show{display:block;}
+.progress .wrap{display:flex;align-items:center;gap:12px;}
+.pbar{flex:1;height:6px;background:#E9E6DE;border-radius:3px;overflow:hidden;}
+.pbar>span{
+  display:block;height:100%;width:0%;
+  background:linear-gradient(90deg,var(--teal),var(--gold));
+  border-radius:3px;transition:width .45s ease;
+}
+.plabel{font-size:12px;color:var(--ink-soft);white-space:nowrap;font-weight:500;}
+
+/* ===== screens ===== */
+main{padding:28px 0 60px;}
+.screen{display:none;animation:fadeUp .4s ease;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+.card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:28px 24px;
+}
+.card+.card{margin-top:18px;}
+
+.eyebrow{
+  display:inline-block;
+  font-size:11px;font-weight:700;letter-spacing:.16em;
+  color:var(--teal);
+  border:1px solid var(--teal);
+  border-radius:999px;
+  padding:3px 12px;
+  margin-bottom:14px;
+}
+.qtitle{
+  font-family:var(--serif);
+  font-size:20px;font-weight:700;line-height:1.6;
+  color:var(--navy);
+  margin-bottom:6px;
+}
+.qnote{font-size:13px;color:var(--ink-soft);margin-bottom:18px;}
+
+.opts{display:flex;flex-direction:column;gap:10px;}
+.opt{
+  display:block;width:100%;
+  text-align:left;
+  background:var(--white);
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:14px 16px;
+  font-family:var(--sans);
+  font-size:15px;font-weight:500;
+  color:var(--ink);
+  cursor:pointer;
+  transition:border-color .15s,background .15s,transform .12s;
+}
+.opt:hover{border-color:var(--teal);background:var(--teal-soft);}
+.opt:active{transform:scale(.985);}
+.opt:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+.opt .sub{display:block;font-size:12px;color:var(--ink-soft);font-weight:400;margin-top:2px;}
+
+.opt.correct{border-color:var(--teal);background:var(--teal-soft);}
+.opt.wrong{border-color:var(--ng);background:var(--ng-soft);}
+.opt.idk{border-style:dashed;color:var(--ink-soft);font-weight:400;}
+.opt.idk:hover{border-color:var(--ink-soft);background:var(--paper);}
+.opt[disabled]{cursor:default;opacity:.75;}
+.opt.correct[disabled],.opt.wrong[disabled]{opacity:1;}
+
+/* quiz feedback */
+.fb{
+  display:none;
+  margin-top:16px;
+  border-radius:12px;
+  padding:16px;
+  font-size:13.5px;
+}
+.fb.show{display:block;animation:fadeUp .3s ease;}
+.fb.ok{background:var(--teal-soft);border:1px solid var(--teal);}
+.fb.ng{background:var(--ng-soft);border:1px solid var(--ng);}
+.fb .fbtag{font-weight:700;font-size:14px;margin-bottom:4px;}
+.fb.ok .fbtag{color:var(--teal);}
+.fb.ng .fbtag{color:var(--ng);}
+
+.btn{
+  display:inline-block;
+  font-family:var(--sans);
+  font-size:15px;font-weight:700;
+  color:var(--white);
+  background:var(--teal);
+  border:none;border-radius:999px;
+  padding:13px 34px;
+  cursor:pointer;
+  transition:background .15s,transform .12s;
+  text-decoration:none;
+}
+.btn:hover{background:#178F87;}
+.btn:active{transform:scale(.97);}
+.btn:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+.btn.gold{background:var(--gold);}
+.btn.gold:hover{background:#B08E1F;}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);font-weight:500;}
+.btn.ghost:hover{background:var(--white);}
+.btn-row{margin-top:18px;text-align:center;}
+.btn-row .btn+.btn{margin-left:10px;}
+
+/* intro */
+.intro-hero{text-align:center;padding:8px 0 4px;}
+.intro-hero .qtitle{font-size:22px;}
+.intro-points{
+  margin:18px 0 22px;
+  display:flex;flex-direction:column;gap:8px;
+  text-align:left;
+}
+.ipoint{
+  display:flex;gap:10px;align-items:flex-start;
+  font-size:13.5px;color:var(--ink-soft);
+}
+.ipoint::before{
+  content:"";
+  flex:0 0 8px;height:8px;border-radius:50%;
+  background:var(--gold);
+  margin-top:8px;
+}
+
+/* ===== result ===== */
+.result-head{
+  text-align:center;
+  padding-bottom:6px;
+}
+.rtype-label{font-size:12px;letter-spacing:.18em;color:var(--ink-soft);margin-bottom:6px;}
+.rtype{
+  font-family:var(--serif);
+  font-size:clamp(24px,6.5vw,30px);
+  font-weight:700;color:var(--navy);
+  line-height:1.5;
+}
+.rtype em{font-style:normal;color:var(--teal);}
+.rdesc{margin-top:10px;font-size:14px;color:var(--ink-soft);text-align:left;}
+
+.score-ring{
+  font-family:var(--serif);
+  font-size:15px;color:var(--navy);
+  margin-top:8px;
+}
+.score-ring b{font-size:34px;color:var(--teal);}
+
+.sec-title{
+  font-family:var(--serif);
+  font-size:17px;font-weight:700;color:var(--navy);
+  padding-left:12px;
+  border-left:4px solid var(--gold);
+  margin-bottom:14px;
+  line-height:1.5;
+}
+.learn-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.learn-list li{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px 14px;
+  font-size:13.5px;
+}
+.learn-list li b{color:var(--navy);display:block;font-size:14px;margin-bottom:2px;}
+
+/* chart */
+.chart{margin-top:6px;}
+.bar-row{margin-bottom:16px;}
+.bar-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:5px;display:flex;justify-content:space-between;align-items:baseline;}
+.bar-name .val{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--navy);}
+.bar-track{height:22px;background:#EDEAE2;border-radius:6px;overflow:hidden;}
+.bar-fill{
+  height:100%;width:0%;
+  border-radius:6px;
+  transition:width 1s cubic-bezier(.25,.7,.3,1);
+}
+.bar-fill.cash{background:#9AA5B0;}
+.bar-fill.principal{background:#8B96A3;}
+.bar-fill.low{background:var(--teal);}
+.bar-fill.mid{background:linear-gradient(90deg,var(--teal),#3FB9A8);}
+.bar-fill.high{background:linear-gradient(90deg,var(--gold),#D9B34A);}
+.chart-note{font-size:11.5px;color:var(--ink-soft);margin-top:10px;line-height:1.7;}
+.diff-callout{
+  margin-top:14px;
+  background:var(--gold-soft);
+  border:1px solid var(--gold);
+  border-radius:10px;
+  padding:12px 16px;
+  font-size:13.5px;
+  text-align:center;
+}
+.diff-callout b{font-family:var(--serif);font-size:20px;color:var(--navy);}
+
+/* memo */
+.memo{
+  background:var(--navy);
+  color:var(--white);
+  border-radius:var(--radius);
+  padding:22px 24px;
+}
+.memo .sec-title{color:var(--white);border-left-color:var(--teal);}
+.memo-rows{font-size:13.5px;}
+.memo-rows .row{
+  display:flex;justify-content:space-between;gap:14px;
+  padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.22);
+}
+.memo-rows .row:last-child{border-bottom:none;}
+.memo-rows .k{color:rgba(255,255,255,.65);white-space:nowrap;}
+.memo-rows .v{text-align:right;font-weight:500;}
+.memo-code{
+  margin-top:12px;
+  font-size:12px;color:rgba(255,255,255,.7);
+  text-align:center;
+}
+.memo-code b{color:var(--gold);letter-spacing:.1em;font-size:14px;}
+.memo-hint{font-size:11.5px;color:rgba(255,255,255,.6);margin-top:8px;text-align:center;}
+
+/* CTA */
+.cta{
+  text-align:center;
+  background:linear-gradient(160deg,var(--navy-deep),var(--navy));
+  color:var(--white);
+  border-radius:var(--radius);
+  padding:30px 24px;
+}
+.cta .t{
+  font-family:var(--serif);
+  font-size:19px;font-weight:700;line-height:1.6;
+  margin-bottom:8px;
+}
+.cta .t em{font-style:normal;color:var(--teal);}
+.cta p{font-size:13px;color:rgba(255,255,255,.8);margin-bottom:18px;}
+.cta .free{
+  display:inline-block;font-size:11px;font-weight:700;
+  color:var(--gold);border:1px solid var(--gold);
+  border-radius:999px;padding:2px 12px;margin-bottom:10px;letter-spacing:.1em;
+}
+
+/* consultation agenda checklist */
+.agenda{
+  margin:0 auto 18px;
+  max-width:400px;
+  text-align:left;
+}
+.agenda-h{
+  font-size:12px;font-weight:700;letter-spacing:.06em;
+  color:rgba(255,255,255,.72);
+  text-align:center;margin-bottom:12px;
+}
+.agenda li{
+  list-style:none;
+  display:flex;gap:11px;align-items:flex-start;
+  font-size:13.5px;line-height:1.65;
+  color:rgba(255,255,255,.94);
+  padding:7px 0;
+}
+.agenda li::before{
+  content:"";
+  flex:0 0 18px;height:18px;margin-top:3px;
+  border-radius:50%;
+  background:var(--teal);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/></svg>") center/13px no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/></svg>") center/13px no-repeat;
+}
+.btn.cta-btn{
+  padding:16px 40px;font-size:16px;
+  box-shadow:0 8px 22px rgba(201,162,39,.35);
+}
+.btn.cta-btn:hover{transform:translateY(-1px);}
+.cta-reassure{
+  margin-top:14px;
+  font-size:12px;color:rgba(255,255,255,.72);
+  display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;
+}
+.cta-reassure span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.cta-reassure span::before{content:"✓";color:var(--teal);font-weight:700;}
+.cta-trust{
+  margin-top:16px;padding-top:15px;
+  border-top:1px solid rgba(255,255,255,.16);
+  font-size:12px;color:rgba(255,255,255,.68);line-height:1.7;
+}
+.cta-trust b{color:rgba(255,255,255,.9);}
+.restart-link{
+  display:inline-block;margin-top:18px;
+  font-size:12.5px;color:var(--ink-soft);
+  background:none;border:none;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;
+  font-family:var(--sans);
+}
+.restart-link:hover{color:var(--ink);}
+
+/* footer / compliance */
+footer{
+  background:var(--navy-deep);
+  color:rgba(255,255,255,.6);
+  padding:30px 0 40px;
+  font-size:11px;line-height:1.9;
+}
+footer .fcompany{color:rgba(255,255,255,.85);font-size:12.5px;font-weight:700;margin-bottom:8px;}
+footer ul{list-style:none;margin-top:10px;}
+footer li{padding-left:1em;text-indent:-1em;}
+footer li::before{content:"※ ";}
+.copy{margin-top:16px;text-align:center;color:rgba(255,255,255,.4);}
+
+@media (max-width:420px){
+  .card{padding:22px 18px;}
+  .btn-row .btn+.btn{margin-left:0;margin-top:10px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">Precision Financial</div>
+    <h1>NISA<span class="accent">資産育成</span>ナビ</h1>
+    <p class="lead">始めている人も、これからの人も。<br>3分であなたの「次の一手」がわかります。</p>
+  </div>
+</header>
+
+<div class="progress" id="progress">
+  <div class="wrap">
+    <div class="pbar"><span id="pfill"></span></div>
+    <div class="plabel" id="plabel">Q1</div>
+  </div>
+</div>
+
+<main>
+<div class="wrap">
+
+<!-- ============ INTRO ============ -->
+<section class="screen active" id="scr-intro">
+  <div class="card intro-hero">
+    <span class="eyebrow">無料・登録不要</span>
+    <div class="qtitle">あなたのNISA、<br>いま何合目ですか？</div>
+    <div class="intro-points">
+      <div class="ipoint">NISAを<b>始めている人</b>は、あなたの投資タイプと「次に学ぶテーマ」を診断</div>
+      <div class="ipoint"><b>これからの人</b>は、7問のクイズで基礎知識をチェック。始めた場合の資産の育ち方も試算</div>
+      <div class="ipoint">所要時間は約3分。結果はその場で表示されます</div>
+    </div>
+    <button class="btn" onclick="start()">診断をはじめる</button>
+  </div>
+</section>
+
+<!-- ============ Q1: 分岐 ============ -->
+<section class="screen" id="scr-q1">
+  <div class="card">
+    <span class="eyebrow">Q1</span>
+    <div class="qtitle">NISAは、もう始めていますか？</div>
+    <p class="qnote">現在の状況にいちばん近いものを選んでください。</p>
+    <div class="opts">
+      <button class="opt" onclick="answerQ1('started')">はい、始めている<span class="sub">つみたて投資枠・成長投資枠のどちらかでも購入している</span></button>
+      <button class="opt" onclick="answerQ1('account')">口座は開設したが、まだ何も買っていない</button>
+      <button class="opt" onclick="answerQ1('not')">いいえ、まだ始めていない</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BRANCH A ============ -->
+<section class="screen" id="scr-a1">
+  <div class="card">
+    <span class="eyebrow">Q2</span>
+    <div class="qtitle">主にどんなファンドを<br>積み立てていますか？</div>
+    <p class="qnote">いちばん金額が大きいものでお答えください。</p>
+    <div class="opts">
+      <button class="opt" onclick="answerA1('index')">インデックスファンド<span class="sub">全世界株式（オルカン）・S&amp;P500 など指数に連動するタイプ</span></button>
+      <button class="opt" onclick="answerA1('active')">アクティブファンド<span class="sub">運用のプロが銘柄を選ぶタイプ</span></button>
+      <button class="opt" onclick="answerA1('theme')">テーマ型ファンド<span class="sub">AI・半導体・環境など特定テーマに集中するタイプ</span></button>
+      <button class="opt" onclick="answerA1('balance')">バランス型ファンド<span class="sub">株式・債券などをあらかじめ組み合わせたタイプ</span></button>
+      <button class="opt" onclick="answerA1('unknown')">正直、よくわかっていない<span class="sub">すすめられたものを買った／中身を説明できない</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-a2">
+  <div class="card">
+    <span class="eyebrow">Q3</span>
+    <div class="qtitle">毎月の積立額は<br>どのくらいですか？</div>
+    <div class="opts">
+      <button class="opt" onclick="answerA2(0.5,'〜1万円')">〜1万円</button>
+      <button class="opt" onclick="answerA2(2,'1〜3万円')">1〜3万円</button>
+      <button class="opt" onclick="answerA2(4,'3〜5万円')">3〜5万円</button>
+      <button class="opt" onclick="answerA2(7.5,'5〜10万円')">5〜10万円</button>
+      <button class="opt" onclick="answerA2(10,'10万円以上')">10万円以上</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-a3">
+  <div class="card">
+    <span class="eyebrow">Q4</span>
+    <div class="qtitle">積立の目的は<br>決まっていますか？</div>
+    <div class="opts">
+      <button class="opt" onclick="answerA3('老後資金')">老後資金のため</button>
+      <button class="opt" onclick="answerA3('教育資金')">子どもの教育資金のため</button>
+      <button class="opt" onclick="answerA3('中期の資金')">住宅・車など10年以内に使う資金のため</button>
+      <button class="opt" onclick="answerA3('特に決めていない')">特に決めていない・なんとなく</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BRANCH B (quiz) ============ -->
+<section class="screen" id="scr-quiz">
+  <div class="card">
+    <span class="eyebrow" id="quiz-eyebrow">Q2</span>
+    <div class="qtitle" id="quiz-title"></div>
+    <div class="opts" id="quiz-opts"></div>
+    <div class="fb" id="quiz-fb">
+      <div class="fbtag" id="quiz-fbtag"></div>
+      <div id="quiz-fbtext"></div>
+    </div>
+    <div class="btn-row" id="quiz-next" style="display:none;">
+      <button class="btn" onclick="nextQuiz()">次の問題へ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULT A ============ -->
+<section class="screen" id="scr-result-a">
+  <div class="card result-head">
+    <span class="eyebrow">診断結果</span>
+    <div class="rtype-label">あなたの投資タイプ</div>
+    <div class="rtype" id="ra-type"></div>
+    <p class="rdesc" id="ra-desc"></p>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">次に学ぶと強くなれる3テーマ</div>
+    <ul class="learn-list" id="ra-learn"></ul>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">このペースで続けると、20年後は？</div>
+    <p class="qnote" id="ra-sim-note"></p>
+    <div class="chart">
+      <div class="bar-row">
+        <div class="bar-name"><span>積み立てた元本</span><span class="val" id="ra-prin-val"></span></div>
+        <div class="bar-track"><div class="bar-fill principal" id="ra-prin-bar"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name"><span>年5%で運用できた場合（仮定）</span><span class="val" id="ra-grow-val"></span></div>
+        <div class="bar-track"><div class="bar-fill high" id="ra-grow-bar"></div></div>
+      </div>
+    </div>
+    <div class="diff-callout">うち運用でふえた分は <b id="ra-diff"></b></div>
+    <p class="chart-note" id="ra-goal-note"></p>
+    <p class="chart-note">【試算の前提】現在の積立額を、運用収益率を年5%と仮定した月次複利で20年間積み立てた場合の概算です。税金・手数料等は考慮していません。この試算は一定の仮定に基づく計算例であり、将来の運用成果を示唆・保証するものではありません。運用商品は価格変動等により元本を下回るおそれがあります。また特定のファンドの推奨・勧誘を目的とするものではありません。</p>
+  </div>
+
+  <div class="memo">
+    <div class="sec-title">あなたの診断メモ</div>
+    <div class="memo-rows" id="ra-memo"></div>
+    <div class="memo-code">診断コード：<b id="ra-code"></b></div>
+    <div class="memo-hint">「予約する」に進むと、この診断結果が予約フォームの備考欄へ自動で入力されます。（反映されない場合は、この画面のスクショをお見せください）</div>
+  </div>
+
+  <div class="cta">
+    <span class="free">初回相談無料</span>
+    <div class="t" id="ra-cta-title"></div>
+    <p id="ra-cta-sub"></p>
+    <div class="agenda">
+      <div class="agenda-h">この1時間でわかること</div>
+      <ul id="ra-agenda"></ul>
+    </div>
+    <a class="btn gold cta-btn" id="ra-jicoo" href="#" target="_blank" rel="noopener">無料で相談枠を予約する</a>
+    <div class="cta-reassure">
+      <span>約1時間</span><span>オンライン相談OK</span><span>その場で契約を迫りません</span>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="restart-link" onclick="restart()">もう一度診断する</button>
+  </div>
+</section>
+
+<!-- ============ RESULT B ============ -->
+<section class="screen" id="scr-result-b">
+  <div class="card result-head">
+    <span class="eyebrow">診断結果</span>
+    <div class="rtype-label">基礎知識チェック</div>
+    <div class="score-ring"><b id="rb-score"></b> / 7 問正解</div>
+    <div class="rtype" id="rb-type"></div>
+    <p class="rdesc" id="rb-desc"></p>
+  </div>
+
+  <div class="card" id="rb-review-card">
+    <div class="sec-title">復習しておきたいテーマ</div>
+    <ul class="learn-list" id="rb-review"></ul>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">「始めた人」と「まだの人」の20年後</div>
+    <p class="qnote">毎月3万円を20年間つみたてた場合の試算です。</p>
+    <div class="chart">
+      <div class="bar-row">
+        <div class="bar-name"><span>現金のまま置いておく</span><span class="val" id="rb-cash-val"></span></div>
+        <div class="bar-track"><div class="bar-fill cash" id="rb-cash-bar"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name"><span>年3%で運用できた場合（仮定）</span><span class="val" id="rb-r3-val"></span></div>
+        <div class="bar-track"><div class="bar-fill mid" id="rb-r3-bar"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name"><span>年5%で運用できた場合（仮定）</span><span class="val" id="rb-r5-val"></span></div>
+        <div class="bar-track"><div class="bar-fill high" id="rb-r5-bar"></div></div>
+      </div>
+    </div>
+    <div class="diff-callout">始めた場合との差は最大 <b id="rb-diff"></b></div>
+    <p class="chart-note">【試算の前提】毎月3万円（元本合計720万円）を、各仮定利回りの月次複利で20年間積み立てた場合の概算です。税金・手数料等は考慮していません。利回りはあくまで計算のための仮定であり、実際の運用では資産が変動し、元本を下回る可能性があります。将来の運用成果を示唆・保証するものではありません。なお、現金にはインフレ（物価上昇）により実質的な価値が目減りするリスクがあります。</p>
+  </div>
+
+  <div class="memo">
+    <div class="sec-title">あなたの診断メモ</div>
+    <div class="memo-rows" id="rb-memo"></div>
+    <div class="memo-code">診断コード：<b id="rb-code"></b></div>
+    <div class="memo-hint">「予約する」に進むと、この診断結果が予約フォームの備考欄へ自動で入力されます。（反映されない場合は、この画面のスクショをお見せください）</div>
+  </div>
+
+  <div class="cta">
+    <span class="free">初回相談無料</span>
+    <div class="t" id="rb-cta-title"></div>
+    <p id="rb-cta-sub"></p>
+    <div class="agenda">
+      <div class="agenda-h">この1時間でわかること</div>
+      <ul id="rb-agenda"></ul>
+    </div>
+    <a class="btn gold cta-btn" id="rb-jicoo" href="#" target="_blank" rel="noopener">無料で相談枠を予約する</a>
+    <div class="cta-reassure">
+      <span>約1時間</span><span>オンライン相談OK</span><span>その場で契約を迫りません</span>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="restart-link" onclick="restart()">もう一度診断する</button>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fcompany">株式会社Precision Financial</div>
+    <ul>
+      <li>本ツールは情報提供および金融リテラシー向上を目的とした簡易診断・簡易シミュレーションであり、特定の金融商品の勧誘・推奨・投資助言を行うものではありません。</li>
+      <li>試算結果は記載の前提条件に基づく概算値であり、実際の運用成果とは異なります。金融商品への投資は価格変動等により損失が生じ、元本を下回るおそれがあります。</li>
+      <li>診断結果・試算結果の正確性・完全性を保証するものではありません。投資に関する最終決定はご自身の判断でお願いいたします。</li>
+      <li><!-- ★デプロイ前に必ず記載：金融商品仲介業者としての所属金融商品取引業者の商号・登録番号等 -->金融商品仲介業に関する表示（所属金融商品取引業者等）：デプロイ前にこちらに正式表記を記載してください。</li>
+    </ul>
+    <div class="copy">© 2026 Precision Financial Inc.</div>
+  </div>
+</footer>
+
+<script>
+/* ==========================================================
+   設定
+========================================================== */
+// Jicoo 予約ページURL
+const JICOO_URL = "https://www.jicoo.com/t/Precision_Financial/e/QJInO9Kr";
+
+// 診断結果を予約フォームの備考欄（message）に自動入力するURLを生成
+// ※Jicooの仕様：message は最大500字、値に「&」は使用不可（本文には含めない）
+function jicooUrlWithMessage(msg){
+  return JICOO_URL + '?message=' + encodeURIComponent(msg);
+}
+
+// 全タイプ共通で相談アジェンダに加える項目（保険の選別）
+const INSURANCE_AGENDA = 'NISAをやるうえで必要な保険・不要な保険の選別（保障の重複や払いすぎの点検）';
+
+/* ==========================================================
+   状態
+========================================================== */
+const state = {
+  branch: null,          // 'A' | 'B'
+  q1: null,              // 'started' | 'account' | 'not'
+  a1: null, a2m: null, a2label: null, a3: null,
+  quizIdx: 0, score: 0, wrong: []
+};
+
+/* ==========================================================
+   画面制御
+========================================================== */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function setProgress(step, total, label){
+  const p = document.getElementById('progress');
+  p.classList.add('show');
+  document.getElementById('pfill').style.width = Math.round(step/total*100) + '%';
+  document.getElementById('plabel').textContent = label;
+}
+function hideProgress(){
+  document.getElementById('progress').classList.remove('show');
+}
+function start(){
+  setProgress(1, 4, 'Q1');
+  show('scr-q1');
+}
+function restart(){
+  Object.assign(state, {branch:null,q1:null,a1:null,a2m:null,a2label:null,a3:null,quizIdx:0,score:0,wrong:[]});
+  hideProgress();
+  show('scr-intro');
+}
+
+/* ==========================================================
+   Q1 分岐
+========================================================== */
+function answerQ1(v){
+  state.q1 = v;
+  if(v === 'started'){
+    state.branch = 'A';
+    setProgress(2, 4, 'Q2');
+    show('scr-a1');
+  }else{
+    state.branch = 'B';
+    state.quizIdx = 0; state.score = 0; state.wrong = [];
+    renderQuiz();
+    show('scr-quiz');
+  }
+}
+
+/* ==========================================================
+   ブランチA
+========================================================== */
+function answerA1(v){ state.a1 = v; setProgress(3,4,'Q3'); show('scr-a2'); }
+function answerA2(m,label){ state.a2m = m; state.a2label = label; setProgress(4,4,'Q4'); show('scr-a3'); }
+function answerA3(v){ state.a3 = v; renderResultA(); show('scr-result-a'); hideProgress(); }
+
+const TYPES = {
+  index:{
+    name:'王道コツコツ型', code:'IDX',
+    desc:'指数に連動するインデックスファンドで、市場全体の成長をコツコツ取り込むスタイル。長期・積立・分散の王道を実践できています。ここからは「続け方」と「使い方（出口）」の知識が差になります。',
+    learn:[
+      ['出口戦略（取り崩し方）','積み立てた資産を「いつ・どう使うか」。定率取り崩しなどの考え方を知ると、ゴールが具体的になります。'],
+      ['成長投資枠の活かし方','つみたて投資枠との併用で、非課税枠全体をどう設計するか。生涯投資枠1,800万円の使い方を整理しましょう。'],
+      ['リバランスの考え方','相場が動いたとき、資産配分をどう戻すか。「何もしない」が正解の場面も含めて判断軸を持ちましょう。']
+    ],
+    ctaTitle:'順調な今こそ、<em>次のステージ</em>の設計を',
+    ctaSub:'積立は合格点。ここからは「ファンド選びの重要性」と「出口（使い方）」に目を向けると、伸びしろがさらに広がります。',
+    agenda:[
+      'あなたの目的から逆算した、必要額と到達時期の目安',
+      '将来ムダなく「取り崩す」ための受け取り方の考え方'
+    ]
+  },
+  active:{
+    name:'攻めの選別型', code:'ACT',
+    desc:'プロの運用に期待するアクティブファンドを選択しているスタイル。うまくいけば指数を上回る可能性がある一方、コストと成績の見極めが成果を大きく左右します。',
+    learn:[
+      ['コストと運用の中身の関係','信託報酬は「運用の対価」。その中身や方針を担当者に説明してもらえる関係があるかが、納得感を左右します。'],
+      ['ベンチマーク比較の見方','そのファンドは比較対象の指数に対してどうか。月次レポートの読み方を身につけると、続ける判断に自信が持てます。'],
+      ['インデックスとの併用設計','コア（土台）とサテライト（攻め）を分ける考え方。全体のバランスを一度点検してみましょう。']
+    ],
+    ctaTitle:'そのファンド、<em>「持ち続ける価値」</em>を一緒に確認しませんか',
+    ctaSub:'選んだファンドが目的に合っているか、土台とのバランスは適切か。第三者の目で点検します。',
+    agenda:[
+      'いま保有するファンドの運用方針と、あなたの目的の相性',
+      'コア（土台）とサテライト（攻め）の理想的なバランス',
+      '「続ける・見直す」を判断するためのチェックポイント'
+    ]
+  },
+  theme:{
+    name:'トレンド重視型', code:'THM',
+    desc:'AI・半導体などの成長テーマに投資するスタイル。当たれば大きい反面、特定分野への集中はブレ幅（リスク）も大きくなります。「攻め」と「土台」の切り分けが次のテーマです。',
+    learn:[
+      ['集中リスクと分散の関係','テーマ型は業種・銘柄が偏りがち。ポートフォリオ全体でどれだけ偏っているか把握しましょう。'],
+      ['テーマの賞味期限','話題になった頃には価格に織り込み済みのことも。「いつ買うか」より「どれだけ持つか」の視点を。'],
+      ['コア・サテライト戦略','資産の土台はインデックス等で固め、テーマ型は一部に絞る設計。守りながら攻める型を作りましょう。']
+    ],
+    ctaTitle:'攻めの前に、<em>崩れない土台</em>はできていますか？',
+    ctaSub:'テーマ型の魅力は活かしつつ、集中しすぎのリスクを抑える。あなたに合った攻守のバランスを設計します。',
+    agenda:[
+      'いまのポートフォリオが、どれくらい特定分野に偏っているか',
+      '「守りの土台＋攻めのテーマ」の配分イメージ',
+      'テーマ型と長くつき合うための、持ち方・見直し方'
+    ]
+  },
+  balance:{
+    name:'おまかせ安定型', code:'BAL',
+    desc:'株式や債券などがあらかじめ組み合わされたバランス型で、値動きを抑えつつ運用するスタイル。安定感がある一方、「中身」を理解すると、より自分に合った配分が見えてきます。',
+    learn:[
+      ['自分のファンドの中身を知る','株式と債券の比率はいくつか。実は自分のリスク許容度と合っていないケースもよくあります。'],
+      ['債券の役割を理解する','なぜ債券を混ぜると値動きが穏やかになるのか。金利との関係まで知ると納得感が変わります。'],
+      ['年齢・目的に合わせた配分','ライフステージによって「ちょうどいい配分」は変わります。定期的な見直しの目安を持ちましょう。']
+    ],
+    ctaTitle:'その「おまかせ」、<em>あなたに</em>ちょうどいいですか？',
+    ctaSub:'バランス型の中身（株式と債券の比率）が、あなたの目的やリスク許容度に合っているかを確認します。',
+    agenda:[
+      'いま持っているファンドの中身（資産配分）の見える化',
+      'あなたの目的・年齢に対して、その配分が合っているか',
+      'もっと自分に合いそうな組み合わせの選択肢'
+    ]
+  },
+  unknown:{
+    name:'伸びしろ最大型', code:'UNK',
+    desc:'すでに一歩踏み出せているのは大きな強みです。ただ「何を持っているかわからない」状態は、相場が下がったときに不安から手放してしまう最大の原因になります。まずは現状把握から始めましょう。',
+    learn:[
+      ['自分の保有ファンドを把握する','証券口座にログインして、ファンド名・信託報酬・資産配分を確認するだけで景色が変わります。'],
+      ['インデックスとアクティブの違い','自分が持っているのはどちらのタイプか。それぞれの特徴とコストの違いを知りましょう。'],
+      ['下落したときの心構え','積立投資では下落局面も「安く買えるチャンス」になり得ます。慌てないための知識を先に備えましょう。']
+    ],
+    ctaTitle:'「何を持ってるか」から、<em>一緒に</em>整理しましょう',
+    ctaSub:'中身がわからないまま続けるのが、いちばんもったいない状態。あなたの口座を見ながら、やさしく解きほぐします。',
+    agenda:[
+      'いま積み立てているファンドが、そもそもどんな商品か',
+      'それがあなたの目的に合っているのかどうか',
+      '相場が下がっても慌てないための、続け方のコツ'
+    ]
+  }
+};
+
+/* 月次複利での積立将来価値（実効レート方式） */
+function fv(monthlyMan, annualPct, years){
+  const r = Math.pow(1 + annualPct/100, 1/12) - 1;
+  const n = years * 12;
+  if(r === 0) return monthlyMan * n;
+  return monthlyMan * ((Math.pow(1+r, n) - 1) / r);
+}
+function fmtMan(man){
+  if(man >= 10000){
+    const oku = Math.floor(man/10000);
+    const rest = Math.round(man % 10000);
+    return rest > 0 ? `${oku}億${rest.toLocaleString()}万円` : `${oku}億円`;
+  }
+  return `約${Math.round(man).toLocaleString()}万円`;
+}
+
+function renderResultA(){
+  const t = TYPES[state.a1];
+  document.getElementById('ra-type').innerHTML = `「<em>${t.name}</em>」`;
+  document.getElementById('ra-desc').textContent = t.desc;
+  document.getElementById('ra-learn').innerHTML =
+    t.learn.map(([h,b]) => `<li><b>${h}</b>${b}</li>`).join('');
+
+  // ゴールシミュレーション（月額はQ3の中央値、想定年5%、20年）
+  const m = state.a2m;
+  document.getElementById('ra-sim-note').textContent =
+    `あなたの積立額（月${state.a2label}の中央値・月${m}万円）を、このまま20年間続けた場合の試算です。`;
+  const prin = m * 12 * 20;
+  const grow = fv(m, 5, 20);
+  document.getElementById('ra-prin-val').textContent = fmtMan(prin);
+  document.getElementById('ra-grow-val').textContent = fmtMan(grow);
+  document.getElementById('ra-diff').textContent = fmtMan(grow - prin);
+  const goalNote = {
+    '老後資金':'老後資金づくりは、時間を味方につけるほど有利です。今のペースを続けることが、いちばん着実な近道になります。',
+    '教育資金':'教育資金は使う時期が決まっているぶん、「いつ・いくら必要か」からの逆算が大切です。ゴールから逆算した設計を一緒に整理できます。',
+    '中期の資金':'10年以内に使う予定なら、値動きとのつき合い方（どこまでリスクを取るか）が特に重要になります。目的に合った配分を点検しましょう。',
+    '特に決めていない':'目的が定まると、必要な金額も運用方針もぐっと具体的になります。まずは「何のために」を一緒に言葉にするところから。'
+  }[state.a3];
+  document.getElementById('ra-goal-note').textContent = `【あなたの目的：${state.a3}】${goalNote}`;
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.getElementById('ra-prin-bar').style.width = (prin/grow*100).toFixed(1) + '%';
+      document.getElementById('ra-grow-bar').style.width = '100%';
+    }, 80);
+  });
+
+  // 診断メモ
+  const rows = [
+    ['NISAの状況','運用中'],
+    ['投資タイプ', t.name],
+    ['主なファンド', {index:'インデックス',active:'アクティブ',theme:'テーマ型',balance:'バランス型',unknown:'把握できていない'}[state.a1]],
+    ['毎月の積立額', state.a2label],
+    ['積立の目的', state.a3]
+  ];
+  document.getElementById('ra-memo').innerHTML =
+    rows.map(([k,v]) => `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+  const fundLabel = {index:'インデックス',active:'アクティブ',theme:'テーマ型',balance:'バランス型',unknown:'把握できていない'}[state.a1];
+  const codeA = `A-${t.code}-M${state.a2m}-${{'老後資金':'R','教育資金':'E','中期の資金':'M','特に決めていない':'N'}[state.a3]}`;
+  document.getElementById('ra-code').textContent = codeA;
+
+  // CTA（タイプ別）
+  document.getElementById('ra-cta-title').innerHTML = t.ctaTitle;
+  document.getElementById('ra-cta-sub').textContent = t.ctaSub;
+  document.getElementById('ra-agenda').innerHTML =
+    [...t.agenda, INSURANCE_AGENDA].map(a => `<li>${a}</li>`).join('');
+
+  // 診断結果を予約フォームの備考欄へ引き継ぎ
+  const msgA =
+`【NISA資産育成ナビ 診断結果】
+タイプ：${t.name}
+主なファンド：${fundLabel}
+毎月の積立額：${state.a2label}
+目的：${state.a3}
+診断コード：${codeA}`;
+  document.getElementById('ra-jicoo').href = jicooUrlWithMessage(msgA);
+}
+
+/* ==========================================================
+   ブランチB クイズ
+========================================================== */
+const QUIZ = [
+  {
+    topic:'ドルコスト平均法',
+    q:'毎月「一定の金額」で同じ投資信託を買い続けると、どうなるでしょう？',
+    opts:[
+      '価格が高いときに多く、安いときに少なく買うことになる',
+      '価格が高いときに少なく、安いときに多く買うことになる',
+      '価格に関係なく、毎月同じ量（口数）を買うことになる'
+    ],
+    ans:1,
+    exp:'一定「金額」で買うと、価格が安い月ほど多くの量を買えます。これがドルコスト平均法で、平均購入単価をならす効果が期待できます。NISAのつみたて投資はまさにこの仕組みです。'
+  },
+  {
+    topic:'単利と複利',
+    q:'「複利」の説明として正しいのはどれでしょう？',
+    opts:[
+      '元本にだけ利息がつく仕組み',
+      '利息にも利息がついて、雪だるま式に増えていく仕組み',
+      '毎年決まった金額だけ増えていく仕組み'
+    ],
+    ans:1,
+    exp:'複利は「利息が生んだ利息」にもまた利息がつく仕組みです。期間が長いほど効果が大きくなるため、長期投資では複利の力が味方になります。アインシュタインが「人類最大の発明」と呼んだという逸話もあるほどです。'
+  },
+  {
+    topic:'分散投資',
+    q:'投資の格言「卵を一つのカゴに盛るな」の意味に近いのはどれでしょう？',
+    opts:[
+      '一番良い商品を見つけて、そこに集中すべきだ',
+      '投資先を複数に分ければ、一つが下がっても全体への影響を抑えられる',
+      '卵のように割れやすい商品は買ってはいけない'
+    ],
+    ans:1,
+    exp:'カゴ（投資先）を分けておけば、一つを落としても他の卵は無事です。国・資産・時間を分散することで、値動きのブレを抑える効果が期待できます。'
+  },
+  {
+    topic:'リスクとリターン',
+    q:'投資の世界での「リスクとリターンの関係」として正しいのはどれでしょう？',
+    opts:[
+      '高いリターンが期待できる商品ほど、値動きの振れ幅も大きい',
+      'リスクが低い商品ほど、高いリターンが期待できる',
+      'リスクとリターンには特に関係がない'
+    ],
+    ans:0,
+    exp:'リターンとリスク（値動きの振れ幅）は表裏一体です。「ローリスク・ハイリターン」をうたう商品は原則存在しません。もし見かけたら、まず疑うことが自分を守る知識になります。'
+  },
+  {
+    topic:'インフレ',
+    q:'物価が毎年2%ずつ上がり続けた場合、タンス預金の現金100万円はどうなるでしょう？',
+    opts:[
+      '金額も価値も変わらない',
+      '金額は変わらないが、買えるモノが減る＝実質的な価値が目減りする',
+      '物価と一緒に現金の価値も上がっていく'
+    ],
+    ans:1,
+    exp:'現金の額面は減りませんが、モノの値段が上がれば同じ100万円で買えるものは減ります。これが「インフレによる目減り」で、現金にもリスクがあると言われる理由です。'
+  },
+  {
+    topic:'消費者物価指数（CPI）',
+    q:'ニュースでよく聞く「消費者物価指数（CPI）」は、何を表す指標でしょう？',
+    opts:[
+      '企業の株価の平均的な動き',
+      '私たちが買うモノやサービスの価格の動き',
+      '銀行の預金金利の平均'
+    ],
+    ans:1,
+    exp:'CPIは家計が購入するモノ・サービスの価格変動を示す、インフレの代表的なものさしです。日銀の物価目標（2%）もこの指標がベースになっています。ニュースの解像度が一段上がる指標です。'
+  },
+  {
+    topic:'NISAの非課税メリット',
+    q:'通常、投資の利益には約20%の税金がかかります。NISA口座内での利益はどうなるでしょう？',
+    opts:[
+      '同じく約20%の税金がかかる',
+      '税金はかからない（非課税）',
+      '半分の約10%になる'
+    ],
+    ans:1,
+    exp:'NISA口座内の運用益・分配金は非課税です。たとえば100万円の利益が出た場合、通常の口座では約20万円の税金がかかりますが、NISAならまるごと受け取れます。これが「まず使うべき制度」と言われる理由です。'
+  }
+];
+
+function renderQuiz(){
+  const i = state.quizIdx;
+  const q = QUIZ[i];
+  setProgress(i+2, 8, `Q${i+2}`);
+  document.getElementById('quiz-eyebrow').textContent = `Q${i+2}｜${q.topic}`;
+  document.getElementById('quiz-title').textContent = q.q;
+  document.getElementById('quiz-opts').innerHTML =
+    q.opts.map((o,idx) => `<button class="opt" onclick="answerQuiz(${idx})">${o}</button>`).join('')
+    + `<button class="opt idk" onclick="answerQuiz(-1)">わからない</button>`;
+  const fb = document.getElementById('quiz-fb');
+  fb.classList.remove('show','ok','ng');
+  document.getElementById('quiz-next').style.display = 'none';
+}
+
+function answerQuiz(idx){
+  const q = QUIZ[state.quizIdx];
+  const opts = document.querySelectorAll('#quiz-opts .opt');
+  opts.forEach(o => o.disabled = true);
+  const correct = idx === q.ans;
+  const isIdk = idx === -1;
+  opts[q.ans].classList.add('correct');
+  if(!correct){
+    if(!isIdk) opts[idx].classList.add('wrong');
+    state.wrong.push(q.topic);
+  }else{
+    state.score++;
+  }
+  const fb = document.getElementById('quiz-fb');
+  fb.classList.add('show', correct ? 'ok' : 'ng');
+  document.getElementById('quiz-fbtag').textContent =
+    correct ? '正解！'
+    : isIdk ? `正解は「${q.opts[q.ans]}」`
+    : `残念…正解は「${q.opts[q.ans]}」`;
+  document.getElementById('quiz-fbtext').textContent = q.exp;
+  const nextBtn = document.getElementById('quiz-next');
+  nextBtn.style.display = 'block';
+  nextBtn.querySelector('.btn').textContent =
+    state.quizIdx === QUIZ.length - 1 ? '結果を見る' : '次の問題へ';
+}
+
+function nextQuiz(){
+  if(state.quizIdx < QUIZ.length - 1){
+    state.quizIdx++;
+    renderQuiz();
+  }else{
+    renderResultB();
+    show('scr-result-b');
+    hideProgress();
+  }
+}
+
+/* ==========================================================
+   結果B
+========================================================== */
+const QUIZ_REVIEW = {
+  'ドルコスト平均法':'一定金額で買い続けると、安いときほど多く買える仕組み。つみたて投資の土台になる考え方です。',
+  '単利と複利':'利息にも利息がつくのが複利。長期になるほど差が開く、時間を味方につける仕組みです。',
+  '分散投資':'投資先・資産・時間を分けることで、値動きのブレを抑える基本戦略です。',
+  'リスクとリターン':'期待リターンが高いほど振れ幅も大きい。「うまい話」を見抜く判断軸になります。',
+  'インフレ':'物価が上がると現金の実質的な価値は目減りします。「持っているだけ」にもリスクがあります。',
+  '消費者物価指数（CPI）':'モノ・サービスの価格の動きを示すインフレのものさし。ニュース理解の必須指標です。',
+  'NISAの非課税メリット':'通常約20%かかる税金がゼロに。投資を始めるならまず検討したい制度です。'
+};
+
+function renderResultB(){
+  const s = state.score;
+  document.getElementById('rb-score').textContent = s;
+
+  let type, desc, cta;
+  if(s >= 6){
+    type = '「<em>準備は万端</em>」タイプ';
+    desc = '基礎知識はもう十分です。あとは「自分の目的・リスク許容度に合った選び方」を整理すれば、自信を持ってスタートできます。知識がある今こそ、始めどきです。';
+    cta = {
+      title:'知識は十分。<em>最初の一歩</em>を一緒に踏み出しましょう',
+      sub:'あとは「あなたに合った始め方」を決めるだけ。迷いを残さずスタートするための1時間です。',
+      agenda:[
+        'あなたの目的に合った、無理のない毎月の積立額の目安',
+        'つみたて投資枠と成長投資枠の、かしこい使い分け',
+        '最初の1本をどう選ぶか、判断の考え方'
+      ]
+    };
+  }else if(s >= 3){
+    type = '「<em>あと一歩</em>」タイプ';
+    desc = '土台となる知識は身についています。いくつかのポイントを整理すれば、迷いなくスタートラインに立てます。下の復習テーマから固めていきましょう。';
+    cta = {
+      title:'あと少しで<em>スタートライン</em>。つまずきを消しましょう',
+      sub:'引っかかった数問を整理すれば、迷いは消えます。分からないところを、その場でまるごと解消できます。',
+      agenda:[
+        '今回つまずいたテーマを、やさしく復習',
+        'あなたの目的とリスク許容度の整理',
+        '何から・いくらで始めればいいかの目安'
+      ]
+    };
+  }else{
+    type = '「<em>今がスタートライン</em>」タイプ';
+    desc = '大丈夫、誰でも最初はここからです。むしろ知らないまま始めてしまう方がリスク。基礎を一つずつ押さえれば、投資は着実に味方になります。';
+    cta = {
+      title:'大丈夫、<em>ゼロから</em>一緒に始めましょう',
+      sub:'知らないまま始める方が、ずっとリスク。専門用語ぬきで、「そもそも」から順番に解きほぐします。',
+      agenda:[
+        'NISAって何？なぜ税金で得なの？の「そもそも」',
+        'あなたに合いそうな、無理のない始め方',
+        '「損したら？」という不安への向き合い方'
+      ]
+    };
+  }
+  document.getElementById('rb-type').innerHTML = type;
+  document.getElementById('rb-desc').textContent = desc;
+  document.getElementById('rb-cta-title').innerHTML = cta.title;
+  document.getElementById('rb-cta-sub').textContent = cta.sub;
+  document.getElementById('rb-agenda').innerHTML =
+    [...cta.agenda, INSURANCE_AGENDA].map(a => `<li>${a}</li>`).join('');
+
+  // 復習リスト
+  const reviewCard = document.getElementById('rb-review-card');
+  if(state.wrong.length === 0){
+    reviewCard.style.display = 'none';
+  }else{
+    reviewCard.style.display = 'block';
+    document.getElementById('rb-review').innerHTML =
+      state.wrong.map(t => `<li><b>${t}</b>${QUIZ_REVIEW[t]}</li>`).join('');
+  }
+
+  // シミュレーション（月3万・20年）
+  const cash = 3 * 12 * 20;          // 720万
+  const r3 = fv(3, 3, 20);
+  const r5 = fv(3, 5, 20);
+  const max = r5;
+  document.getElementById('rb-cash-val').textContent = fmtMan(cash);
+  document.getElementById('rb-r3-val').textContent = fmtMan(r3);
+  document.getElementById('rb-r5-val').textContent = fmtMan(r5);
+  document.getElementById('rb-diff').textContent = fmtMan(r5 - cash);
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.getElementById('rb-cash-bar').style.width = (cash/max*100).toFixed(1) + '%';
+      document.getElementById('rb-r3-bar').style.width = (r3/max*100).toFixed(1) + '%';
+      document.getElementById('rb-r5-bar').style.width = '100%';
+    }, 80);
+  });
+
+  // 診断メモ
+  const statusLabel = state.q1 === 'account' ? '口座開設済み（未購入）' : '未開設';
+  const rows = [
+    ['NISAの状況', statusLabel],
+    ['基礎知識スコア', `${s} / 7 問`],
+    ['復習テーマ', state.wrong.length ? state.wrong.join('・') : 'なし（全問正解）']
+  ];
+  document.getElementById('rb-memo').innerHTML =
+    rows.map(([k,v]) => `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+  const codeB = `B-${state.q1 === 'account' ? 'ACC' : 'NEW'}-S${s}`;
+  document.getElementById('rb-code').textContent = codeB;
+
+  // 診断結果を予約フォームの備考欄へ引き継ぎ
+  const msgB =
+`【NISA資産育成ナビ 診断結果】
+状況：${statusLabel}
+基礎知識スコア：${s}/7問
+復習テーマ：${state.wrong.length ? state.wrong.join('・') : 'なし（全問正解）'}
+診断コード：${codeB}`;
+  document.getElementById('rb-jicoo').href = jicooUrlWithMessage(msgB);
+}
+</script>
+</body>
+</html>
