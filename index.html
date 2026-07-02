@@ -191,19 +191,15 @@ main{padding:28px 0 60px;}
 .intro-hero .qtitle{font-size:22px;}
 .intro-points{
   margin:18px 0 22px;
-  display:flex;flex-direction:column;gap:8px;
+  display:flex;flex-direction:column;gap:14px;
   text-align:left;
 }
 .ipoint{
-  display:flex;gap:10px;align-items:flex-start;
-  font-size:13.5px;color:var(--ink-soft);
+  display:block;
+  font-size:13.5px;color:var(--ink-soft);line-height:1.7;
 }
-.ipoint::before{
-  content:"";
-  flex:0 0 8px;height:8px;border-radius:50%;
-  background:var(--gold);
-  margin-top:8px;
-}
+.ipoint>span{display:block;}
+.ipoint b{display:block;color:var(--navy);font-size:14.5px;margin-bottom:2px;}
 
 /* ===== result ===== */
 .result-head{
@@ -218,7 +214,15 @@ main{padding:28px 0 60px;}
   line-height:1.5;
 }
 .rtype em{font-style:normal;color:var(--teal);}
-.rdesc{margin-top:10px;font-size:14px;color:var(--ink-soft);text-align:left;}
+.rdesc{margin-top:10px;font-size:13.5px;color:var(--ink-soft);text-align:center;line-height:1.75;}
+
+/* type tag chips */
+.rtags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px;}
+.rtag{
+  font-size:11.5px;font-weight:700;color:var(--navy);
+  background:var(--gold-soft);border:1px solid var(--gold);
+  border-radius:999px;padding:3px 12px;
+}
 
 .score-ring{
   font-family:var(--serif);
@@ -226,6 +230,10 @@ main{padding:28px 0 60px;}
   margin-top:8px;
 }
 .score-ring b{font-size:34px;color:var(--teal);}
+/* score dots */
+.score-dots{display:flex;gap:7px;justify-content:center;margin-top:14px;}
+.score-dots i{width:13px;height:13px;border-radius:50%;background:#E0DDD4;}
+.score-dots i.on{background:var(--teal);}
 
 .sec-title{
   font-family:var(--serif);
@@ -235,15 +243,26 @@ main{padding:28px 0 60px;}
   margin-bottom:14px;
   line-height:1.5;
 }
-.learn-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+/* numbered roadmap cards */
+.learn-list{list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:ln;}
 .learn-list li{
+  position:relative;
   background:var(--paper);
   border:1px solid var(--line);
-  border-radius:10px;
-  padding:12px 14px;
-  font-size:13.5px;
+  border-radius:12px;
+  padding:13px 14px 13px 50px;
+  font-size:12.5px;color:var(--ink-soft);line-height:1.6;
 }
-.learn-list li b{color:var(--navy);display:block;font-size:14px;margin-bottom:2px;}
+.learn-list li::before{
+  counter-increment:ln;
+  content:counter(ln);
+  position:absolute;left:12px;top:12px;
+  width:26px;height:26px;border-radius:50%;
+  background:var(--navy);color:#fff;
+  font-family:var(--serif);font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+}
+.learn-list li b{color:var(--navy);display:block;font-size:13.5px;font-weight:700;margin-bottom:1px;}
 
 /* chart */
 .chart{margin-top:6px;}
@@ -448,11 +467,10 @@ body.bar-on{padding-bottom:88px;}
 <section class="screen active" id="scr-intro">
   <div class="card intro-hero">
     <span class="eyebrow">無料・登録不要</span>
-    <div class="qtitle">あなたのNISA、<br>いま何合目ですか？</div>
     <div class="intro-points">
-      <div class="ipoint">NISAを<b>始めている人</b>は、あなたの投資タイプと「次に学ぶテーマ」を診断</div>
-      <div class="ipoint"><b>これからの人</b>は、7問のクイズで基礎知識をチェック。始めた場合の資産の育ち方も試算</div>
-      <div class="ipoint">所要時間は約3分。結果はその場で表示されます</div>
+      <div class="ipoint"><span><b>始めている方</b>あなたの投資タイプと「次に学ぶテーマ」を診断します。</span></div>
+      <div class="ipoint"><span><b>これからの方</b>7問のクイズで基礎知識をチェック。始めた場合の資産の育ち方も試算します。</span></div>
+      <div class="ipoint"><span>所要時間は約3分。結果はその場で表示されます。</span></div>
     </div>
     <button class="btn" onclick="start()">診断をはじめる</button>
   </div>
@@ -537,6 +555,7 @@ body.bar-on{padding-bottom:88px;}
     <span class="eyebrow">診断結果</span>
     <div class="rtype-label">あなたの投資タイプ</div>
     <div class="rtype" id="ra-type"></div>
+    <div class="rtags" id="ra-tags"></div>
     <p class="rdesc" id="ra-desc"></p>
   </div>
 
@@ -595,6 +614,7 @@ body.bar-on{padding-bottom:88px;}
     <span class="eyebrow">診断結果</span>
     <div class="rtype-label">基礎知識チェック</div>
     <div class="score-ring"><b id="rb-score"></b> / 7 問正解</div>
+    <div class="score-dots" id="rb-dots"></div>
     <div class="rtype" id="rb-type"></div>
     <p class="rdesc" id="rb-desc"></p>
   </div>
@@ -761,11 +781,12 @@ function answerA3(v){ state.a3 = v; renderResultA(); show('scr-result-a'); hideP
 const TYPES = {
   index:{
     name:'王道コツコツ型', code:'IDX',
-    desc:'指数に連動するインデックスファンドで、市場全体の成長をコツコツ取り込むスタイル。長期・積立・分散の王道を実践できています。ここからは「続け方」と「使い方（出口）」の知識が差になります。',
+    tags:['長期・分散◎','コツコツ継続','次は"出口"'],
+    desc:'指数に連動するファンドで市場全体の成長を取り込む、長期・積立・分散の王道スタイル。',
     learn:[
-      ['出口戦略（取り崩し方）','積み立てた資産を「いつ・どう使うか」。定率取り崩しなどの考え方を知ると、ゴールが具体的になります。'],
-      ['成長投資枠の活かし方','つみたて投資枠との併用で、非課税枠全体をどう設計するか。生涯投資枠1,800万円の使い方を整理しましょう。'],
-      ['リバランスの考え方','相場が動いたとき、資産配分をどう戻すか。「何もしない」が正解の場面も含めて判断軸を持ちましょう。']
+      ['出口戦略（取り崩し方）','積み立てた資産を、いつ・どう使うか。'],
+      ['成長投資枠の活かし方','2つの枠を目的に合わせて使い分ける。'],
+      ['リバランスの考え方','値動きのあと、配分をどう整えるか。']
     ],
     ctaTitle:'順調な今こそ、<em>次のステージ</em>の設計を',
     ctaSub:'積立は合格点。ここからは「ファンド選びの重要性」と「出口（使い方）」に目を向けると、伸びしろがさらに広がります。',
@@ -776,11 +797,12 @@ const TYPES = {
   },
   active:{
     name:'攻めの選別型', code:'ACT',
-    desc:'プロの運用に期待するアクティブファンドを選択しているスタイル。うまくいけば指数を上回る可能性がある一方、コストと成績の見極めが成果を大きく左右します。',
+    tags:['攻めの姿勢','コスト意識を','土台とのバランス'],
+    desc:'プロの運用に期待するアクティブ型。コストと成績の見極めが成果を左右します。',
     learn:[
-      ['コストと運用の中身の関係','信託報酬は「運用の対価」。その中身や方針を担当者に説明してもらえる関係があるかが、納得感を左右します。'],
-      ['ベンチマーク比較の見方','そのファンドは比較対象の指数に対してどうか。月次レポートの読み方を身につけると、続ける判断に自信が持てます。'],
-      ['インデックスとの併用設計','コア（土台）とサテライト（攻め）を分ける考え方。全体のバランスを一度点検してみましょう。']
+      ['コストと運用の中身','信託報酬に見合う中身か、を見る。'],
+      ['ベンチマーク比較','指数と比べてどうか、を読む。'],
+      ['コア・サテライト','土台と攻めを分けて考える。']
     ],
     ctaTitle:'そのファンド、<em>「持ち続ける価値」</em>を一緒に確認しませんか',
     ctaSub:'選んだファンドが目的に合っているか、土台とのバランスは適切か。第三者の目で点検します。',
@@ -792,11 +814,12 @@ const TYPES = {
   },
   theme:{
     name:'トレンド重視型', code:'THM',
-    desc:'AI・半導体などの成長テーマに投資するスタイル。当たれば大きい反面、特定分野への集中はブレ幅（リスク）も大きくなります。「攻め」と「土台」の切り分けが次のテーマです。',
+    tags:['ハイリスク・ハイリターン','集中に注意','土台づくりを'],
+    desc:'AI・半導体などの成長テーマに集中投資。リターンもブレ幅も大きいスタイル。',
     learn:[
-      ['集中リスクと分散の関係','テーマ型は業種・銘柄が偏りがち。ポートフォリオ全体でどれだけ偏っているか把握しましょう。'],
-      ['テーマの賞味期限','話題になった頃には価格に織り込み済みのことも。「いつ買うか」より「どれだけ持つか」の視点を。'],
-      ['コア・サテライト戦略','資産の土台はインデックス等で固め、テーマ型は一部に絞る設計。守りながら攻める型を作りましょう。']
+      ['集中リスクと分散','どれだけ偏っているかを把握する。'],
+      ['テーマの賞味期限','いつ買うかより、どう持つか。'],
+      ['コア・サテライト','守りの土台＋攻めのテーマ。']
     ],
     ctaTitle:'攻めの前に、<em>崩れない土台</em>はできていますか？',
     ctaSub:'テーマ型の魅力は活かしつつ、集中しすぎのリスクを抑える。あなたに合った攻守のバランスを設計します。',
@@ -808,11 +831,12 @@ const TYPES = {
   },
   balance:{
     name:'おまかせ安定型', code:'BAL',
-    desc:'株式や債券などがあらかじめ組み合わされたバランス型で、値動きを抑えつつ運用するスタイル。安定感がある一方、「中身」を理解すると、より自分に合った配分が見えてきます。',
+    tags:['値動きゆるやか','中身を把握','配分の最適化'],
+    desc:'株式や債券を組み合わせて値動きを抑えるバランス型。中身の理解が次の一歩。',
     learn:[
-      ['自分のファンドの中身を知る','株式と債券の比率はいくつか。実は自分のリスク許容度と合っていないケースもよくあります。'],
-      ['債券の役割を理解する','なぜ債券を混ぜると値動きが穏やかになるのか。金利との関係まで知ると納得感が変わります。'],
-      ['年齢・目的に合わせた配分','ライフステージによって「ちょうどいい配分」は変わります。定期的な見直しの目安を持ちましょう。']
+      ['ファンドの中身を知る','株式と債券の比率を確認する。'],
+      ['債券の役割','なぜ値動きが穏やかになるのか。'],
+      ['年齢・目的別の配分','ライフステージで最適配分は変わる。']
     ],
     ctaTitle:'その「おまかせ」、<em>あなたに</em>ちょうどいいですか？',
     ctaSub:'バランス型の中身（株式と債券の比率）が、あなたの目的やリスク許容度に合っているかを確認します。',
@@ -824,11 +848,12 @@ const TYPES = {
   },
   unknown:{
     name:'伸びしろ最大型', code:'UNK',
-    desc:'すでに一歩踏み出せているのは大きな強みです。ただ「何を持っているかわからない」状態は、相場が下がったときに不安から手放してしまう最大の原因になります。まずは現状把握から始めましょう。',
+    tags:['伸びしろ大','まず現状把握','下落時の備え'],
+    desc:'すでに一歩を踏み出せているのが強み。まずは"何を持っているか"の把握から。',
     learn:[
-      ['自分の保有ファンドを把握する','証券口座にログインして、ファンド名・信託報酬・資産配分を確認するだけで景色が変わります。'],
-      ['インデックスとアクティブの違い','自分が持っているのはどちらのタイプか。それぞれの特徴とコストの違いを知りましょう。'],
-      ['下落したときの心構え','積立投資では下落局面も「安く買えるチャンス」になり得ます。慌てないための知識を先に備えましょう。']
+      ['保有ファンドを把握','口座で名前・コスト・配分を見る。'],
+      ['インデックスとアクティブ','自分のはどっち？を知る。'],
+      ['下落したときの心構え','慌てないための知識を先に。']
     ],
     ctaTitle:'「何を持ってるか」から、<em>一緒に</em>整理しましょう',
     ctaSub:'中身がわからないまま続けるのが、いちばんもったいない状態。あなたの口座を見ながら、やさしく解きほぐします。',
@@ -859,6 +884,8 @@ function fmtMan(man){
 function renderResultA(){
   const t = TYPES[state.a1];
   document.getElementById('ra-type').innerHTML = `「<em>${t.name}</em>」`;
+  document.getElementById('ra-tags').innerHTML =
+    (t.tags || []).map(tg => `<span class="rtag">${tg}</span>`).join('');
   document.getElementById('ra-desc').textContent = t.desc;
   document.getElementById('ra-learn').innerHTML =
     t.learn.map(([h,b]) => `<li><b>${h}</b>${b}</li>`).join('');
@@ -1072,7 +1099,7 @@ function renderResultB(){
   let type, desc, cta;
   if(s >= 6){
     type = '「<em>準備は万端</em>」タイプ';
-    desc = '基礎知識はもう十分です。あとは「自分の目的・リスク許容度に合った選び方」を整理すれば、自信を持ってスタートできます。知識がある今こそ、始めどきです。';
+    desc = '基礎はもう十分。あとは目的に合った始め方を決めれば、自信を持ってスタートできます。';
     cta = {
       title:'知識は十分。<em>最初の一歩</em>を一緒に踏み出しましょう',
       sub:'あとは「あなたに合った始め方」を決めるだけ。迷いを残さずスタートするための1時間です。',
@@ -1084,7 +1111,7 @@ function renderResultB(){
     };
   }else if(s >= 3){
     type = '「<em>あと一歩</em>」タイプ';
-    desc = '土台となる知識は身についています。いくつかのポイントを整理すれば、迷いなくスタートラインに立てます。下の復習テーマから固めていきましょう。';
+    desc = '土台はOK。あと数点を整理すれば、迷いなくスタートラインに立てます。';
     cta = {
       title:'あと少しで<em>スタートライン</em>。つまずきを消しましょう',
       sub:'引っかかった数問を整理すれば、迷いは消えます。分からないところを、その場でまるごと解消できます。',
@@ -1096,7 +1123,7 @@ function renderResultB(){
     };
   }else{
     type = '「<em>今がスタートライン</em>」タイプ';
-    desc = '大丈夫、誰でも最初はここからです。むしろ知らないまま始めてしまう方がリスク。基礎を一つずつ押さえれば、投資は着実に味方になります。';
+    desc = '大丈夫、誰でも最初はここから。基礎を一つずつ押さえれば、投資は着実に味方になります。';
     cta = {
       title:'大丈夫、<em>ゼロから</em>一緒に始めましょう',
       sub:'知らないまま始める方が、ずっとリスク。専門用語ぬきで、「そもそも」から順番に解きほぐします。',
@@ -1109,6 +1136,8 @@ function renderResultB(){
   }
   document.getElementById('rb-type').innerHTML = type;
   document.getElementById('rb-desc').textContent = desc;
+  document.getElementById('rb-dots').innerHTML =
+    Array.from({length:7}, (_,i) => `<i class="${i < s ? 'on' : ''}"></i>`).join('');
   document.getElementById('rb-cta-title').innerHTML = cta.title;
   document.getElementById('rb-cta-sub').textContent = cta.sub;
   document.getElementById('rb-agenda').innerHTML =
