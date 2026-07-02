@@ -30,6 +30,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
+html,body{-webkit-tap-highlight-color:transparent;}
 body{
   font-family:var(--sans);
   color:var(--ink);
@@ -37,7 +38,7 @@ body{
   line-height:1.8;
   -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:640px;margin:0 auto;padding:0 20px;}
+.wrap{max-width:480px;margin:0 auto;padding:0 18px;}
 
 /* ===== header ===== */
 header{
@@ -120,16 +121,18 @@ main{padding:28px 0 60px;}
 
 .opts{display:flex;flex-direction:column;gap:10px;}
 .opt{
-  display:block;width:100%;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  width:100%;min-height:56px;
   text-align:left;
   background:var(--white);
   border:1.5px solid var(--line);
   border-radius:12px;
   padding:14px 16px;
   font-family:var(--sans);
-  font-size:15px;font-weight:500;
+  font-size:15.5px;font-weight:500;
   color:var(--ink);
   cursor:pointer;
+  touch-action:manipulation;
   transition:border-color .15s,background .15s,transform .12s;
 }
 .opt:hover{border-color:var(--teal);background:var(--teal-soft);}
@@ -160,7 +163,8 @@ main{padding:28px 0 60px;}
 .fb.ng .fbtag{color:var(--ng);}
 
 .btn{
-  display:inline-block;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:50px;
   font-family:var(--sans);
   font-size:15px;font-weight:700;
   color:var(--white);
@@ -168,6 +172,7 @@ main{padding:28px 0 60px;}
   border:none;border-radius:999px;
   padding:13px 34px;
   cursor:pointer;
+  touch-action:manipulation;
   transition:background .15s,transform .12s;
   text-decoration:none;
 }
@@ -382,6 +387,37 @@ footer li::before{content:"※ ";}
 @media (max-width:420px){
   .card{padding:22px 18px;}
   .btn-row .btn+.btn{margin-left:0;margin-top:10px;}
+}
+
+/* ===== sticky bottom booking bar (result pages, phone-first) ===== */
+.bottom-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:none;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(160%) blur(10px);
+  -webkit-backdrop-filter:saturate(160%) blur(10px);
+  border-top:1px solid var(--line);
+  box-shadow:0 -6px 20px rgba(14,42,71,.10);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+body.bar-on .bottom-bar{display:block;}
+body.bar-on{padding-bottom:88px;}
+.bottom-bar .inner{max-width:480px;margin:0 auto;}
+.bottom-bar .btn{width:100%;padding:15px 20px;font-size:16px;
+  box-shadow:0 6px 18px rgba(201,162,39,.35);}
+.bottom-bar .bb-note{
+  text-align:center;font-size:10.5px;color:var(--ink-soft);
+  margin-top:6px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+}
+.bottom-bar .bb-note span::before{content:"✓ ";color:var(--teal);}
+
+@media (max-width:480px){
+  header{padding:30px 0 26px;}
+  .card{padding:22px 18px;}
+  .cta{padding:26px 20px;}
+  .cta-btn{width:100%;}
+  .qtitle{font-size:19px;}
+  .agenda{max-width:none;}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;}
@@ -618,6 +654,14 @@ footer li::before{content:"※ ";}
 </div>
 </main>
 
+<!-- ===== sticky bottom booking bar (shown on result screens) ===== -->
+<div class="bottom-bar" id="bottomBar">
+  <div class="inner">
+    <a class="btn gold" id="bb-jicoo" href="#" target="_blank" rel="noopener">無料で相談枠を予約する</a>
+    <div class="bb-note"><span>初回無料</span><span>約1時間</span><span>オンラインOK</span></div>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <div class="fcompany">株式会社Precision Financial</div>
@@ -663,6 +707,12 @@ const state = {
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  // 結果ページのときだけ、下固定の予約バーを表示
+  const isResult = (id === 'scr-result-a' || id === 'scr-result-b');
+  document.body.classList.toggle('bar-on', isResult);
+  if(isResult && state.jicooUrl){
+    document.getElementById('bb-jicoo').href = state.jicooUrl;
+  }
   window.scrollTo({top:0, behavior:'smooth'});
 }
 function setProgress(step, total, label){
@@ -864,7 +914,8 @@ function renderResultA(){
 毎月の積立額：${state.a2label}
 目的：${state.a3}
 診断コード：${codeA}`;
-  document.getElementById('ra-jicoo').href = jicooUrlWithMessage(msgA);
+  state.jicooUrl = jicooUrlWithMessage(msgA);
+  document.getElementById('ra-jicoo').href = state.jicooUrl;
 }
 
 /* ==========================================================
@@ -1109,7 +1160,8 @@ function renderResultB(){
 基礎知識スコア：${s}/7問
 復習テーマ：${state.wrong.length ? state.wrong.join('・') : 'なし（全問正解）'}
 診断コード：${codeB}`;
-  document.getElementById('rb-jicoo').href = jicooUrlWithMessage(msgB);
+  state.jicooUrl = jicooUrlWithMessage(msgB);
+  document.getElementById('rb-jicoo').href = state.jicooUrl;
 }
 </script>
 </body>
